@@ -1,0 +1,56 @@
+- name: Configure anonymous FTP server
+  hosts: all
+  become: yes
+
+  tasks:
+
+    - name: Install vsftpd
+      apt:
+        name: vsftpd
+        state: present
+        update_cache: yes
+
+    - name: Disable local users and able anonymous
+      lineinfile:
+        path: /etc/vsftpd.conf
+        regexp: '^{{ item.key }}='
+        line: '{{ item.key }}={{ item.value }}'
+      loop:
+        - { key: 'anonymous_enable', value: 'YES' }
+        - { key: 'local_enable', value: 'NO' }
+        - { key: 'write_enable', value: 'NO' }
+
+    - name: Force only IPv4
+      lineinfile:
+        path: /etc/vsftpd.conf
+        regexp: '^listen_ipv6='
+        line: 'listen_ipv6=NO'
+
+    - name: Ensure IPv4 listen
+      lineinfile:
+        path: /etc/vsftpd.conf
+        regexp: '^listen='
+        line: 'listen=YES'
+
+    - name: Welcome message
+      lineinfile:
+        path: /etc/vsftpd.conf
+        regexp: '^ftpd_banner='
+        line: 'ftpd_banner=Welcome to anonymous FTP server'
+
+    - name: Bandwidth limit of 50KB/s
+      lineinfile:
+        path: /etc/vsftpd.conf
+        regexp: '^anon_max_rate='
+        line: 'anon_max_rate=51200'
+
+    - name: Expire conection after 30 sec
+      lineinfile:
+        path: /etc/vsftpd.conf
+        regexp: '^idle_session_timeout='
+        line: 'idle_session_timeout=30'
+
+    - name: Reset vsftpd service
+      service:
+        name: vsftpd
+        state: restarted
