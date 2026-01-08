@@ -36,13 +36,33 @@
       lineinfile:
         path: /etc/vsftpd.conf
         regexp: '^ftpd_banner='
-        line: 'ftpd_banner=Welcome to anonymous FTP server'
+        line: 'ftpd_banner=Mirror de Opensuse para sistema.sol'
 
+    - name: Create informative file visible in the FTP
+      copy:
+        dest: /srv/ftp/README.txt
+        content: |
+          --
+          -- Servidor anónimo
+          -- Máximo de 200 conexiones activas simultáneas.
+          -- Ancho de banda de 50KB por usuario
+          -- Timeout de inactividad de 30 segundos
+          --
+        owner: ftp
+        group: ftp
+        mode: '0644'
+  
     - name: Bandwidth limit of 50KB/s
       lineinfile:
         path: /etc/vsftpd.conf
         regexp: '^anon_max_rate='
         line: 'anon_max_rate=51200'
+
+    - name: Limit 200 simultaneous connections
+      lineinfile:
+        path: /etc/vsftpd.conf
+        regexp: '^max_clients='
+        line: 'max_clients=200'
 
     - name: Expire conection after 30 sec
       lineinfile:
